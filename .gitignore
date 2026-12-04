@@ -3,6 +3,7 @@
 .codegraph
 .pi-herdr-subagents
 .scratch/
+__pycache__/
 .mcp.json
 /.pi
 /.venv

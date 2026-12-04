@@ -53,6 +53,8 @@ The phases are gates, not a checklist. Each one refuses to open until something 
 
 Phase 5 has an escape hatch worth knowing about. The regression test is written before the fix, but only if a **correct seam** exists for it: one where the test exercises the real bug pattern as it occurs at the call site. Where the only available seam is too shallow, the skill is told to say so rather than write a test that gives false confidence. That absence is itself the finding, and it is what routes the post-mortem to `improve-codebase-architecture`.
 
+When the agent changes code or a fixture to force the regression test to fail, it checks the change against a pristine copy before relying on that failure.
+
 ## Common questions
 
 **It fires on quick questions where I just wanted a direct answer.**

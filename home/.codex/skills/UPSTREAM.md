@@ -25,8 +25,24 @@ orthogonal to the deviation but lands inside the same text; there the deviation 
 orthogonal change is absorbed. Mechanically keeping our side would drop it silently, leaving no
 conflict behind to notice.
 
-A conflict anywhere other than a recorded deviation means the local copy drifted without being
-recorded here, which is the thing this file exists to prevent.
+A conflict outside a recorded deviation or selected update means the local copy drifted without
+a record here.
+
+## Selected updates ahead of the subtree
+
+These upstream changes are already applied to the installed skills and their reference pages.
+During the next subtree sync, match each change by its PR and keep the local bindings documented
+under [Deviations](#deviations). Once the subtree includes a PR, its entry can be removed here.
+
+| Skill | Upstream PR |
+| --- | --- |
+| `diagnosing-bugs` | [#1209](https://github.com/mattpocock/skills/pull/1209) |
+| `tdd` | [#1192](https://github.com/mattpocock/skills/pull/1192) |
+| `grilling` | [#1193](https://github.com/mattpocock/skills/pull/1193) |
+| `code-review` (standards discovery) | [#1208](https://github.com/mattpocock/skills/pull/1208) |
+| `handoff` | [#1184](https://github.com/mattpocock/skills/pull/1184) |
+| `improve-codebase-architecture` | [#1539](https://github.com/mattpocock/skills/pull/1539) |
+| `perfect-docs` (full skill at [`e4d08bb`](https://github.com/mattpocock/skills/tree/e4d08bbd9e963d9c2ffabefe892a6b2e7f3d1ed1/skills/in-progress/perfect-docs)) | [#1510](https://github.com/mattpocock/skills/pull/1510), [#1511](https://github.com/mattpocock/skills/pull/1511) |
 
 ## Skills not taken from upstream
 
@@ -216,3 +232,7 @@ hand-maintained list could perform on itself.
     task, the Spec reviewer reads that task's `spec.md`, and landing after the report defers to
     task-flow's Land section. Upstream locates the spec only through its tracker conventions and
     says nothing about landing authority.
+22. **`perfect-docs` is user-invoked.** Its description addresses the user, and both `SKILL.md`
+    and `agents/openai.yaml` mark it for explicit invocation. Use it when the user chooses to
+    apply the library documentation workflow. If upstream moves the directory, retarget
+    `home/.codex/skills/perfect-docs` and carry over the invocation settings.

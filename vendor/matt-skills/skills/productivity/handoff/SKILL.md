@@ -16,8 +16,9 @@ current-work pointers those sources require. When they cannot identify the next 
 receiver at the governing skill's resume procedure rather than at the ticket DAG or task history.
 
 Save a user-requested file handoff in the operating system's temporary directory, outside the current
-workspace. Use the same content contract when preparing an authorized Pi `handoff_context`
-transition; this skill does not itself authorize or schedule that transition.
+workspace. On Unix, use `$TMPDIR` and fall back to `/tmp` when unset. On Windows, use `%TEMP%`.
+Apply the same content rules when preparing a Pi `handoff_context` transition. The calling
+workflow handles the transition's authorization and scheduling.
 
 Include a `Suggested skills` section naming skills the receiver should invoke. Redact secrets and
 personally identifiable information. If the user passed arguments, use them only to focus the route

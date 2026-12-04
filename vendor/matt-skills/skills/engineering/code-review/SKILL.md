@@ -63,7 +63,8 @@ complete when the Spec reviewer has one exact source or is explicitly omitted.
 
 ### 3. Identify the standards sources
 
-Anything in the repo that documents how code should be written, such as `CODING_STANDARDS.md` or `CONTRIBUTING.md`.
+Search the repo for coding standards that apply to the candidate. Include `CODING_STANDARDS.md`
+and `CONTRIBUTING.md` when they document applicable standards.
 
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of code smells, Fowler's (_Refactoring_, ch.3) plus one local addition, that applies even when a repo documents nothing. Two rules bind it:
 

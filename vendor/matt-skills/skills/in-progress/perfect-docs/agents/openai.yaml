@@ -1,0 +1,5 @@
+interface:
+  display_name: "Perfect Docs"
+  short_description: "The target state for a docs site"
+policy:
+  allow_implicit_invocation: false

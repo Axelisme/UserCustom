@@ -63,9 +63,11 @@ Do NOT propose interfaces yet. After the file is written, ask the user: "Which o
 
 ### 3. Grilling loop
 
-Once the user picks a candidate, call the Skill tool with "grilling" to walk the decision tree with them: constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
+Once the user picks a candidate, call the Skill tool twice, once for "grilling" and once for
+"domain-modeling". Walk the decision tree with them through the constraints, dependencies,
+shape of the deepened module, what sits behind the seam and which tests survive.
 
-Side effects happen inline as decisions crystallize; call the Skill tool with "domain-modeling" to keep the domain model current as you go:
+As decisions crystallize, use the project's glossary and ADR conventions to record them as follows.
 
 - **Naming a deepened module after a concept not in the glossary?** Add the term to the glossary. Create the file lazily if it doesn't exist.
 - **Sharpening a fuzzy term during the conversation?** Update the glossary right there.

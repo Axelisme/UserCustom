@@ -3,7 +3,7 @@
   "plugins": {
     "aiQuotas": {
       "repo": "https://github.com/agneswd/dms-ai-quotas",
-      "commit": "2603129556d7e38fa9857fee2472b8dd8c29c492"
+      "commit": "dd5231b4f38c16f735d2610a97529835f6b97335"
     },
     "calculator": {
       "repo": "https://github.com/rochacbruno/DankCalculator",
@@ -12,11 +12,11 @@
     "dankKDEConnect": {
       "repo": "https://github.com/AvengeMedia/dms-plugins",
       "path": "DankKDEConnect",
-      "commit": "be0b733a4036e0d1e5b3a1f11933569e61719be3"
+      "commit": "7a964dad725964550734e43dbbcf88c72829d847"
     },
     "dankscale": {
       "repo": "https://github.com/dwright134/dms-dankscale",
-      "commit": "4117385f371b730ce595be182eaa365f77bf8c50"
+      "commit": "fb21277e45a2c77eeb53de48a2008f07ea6892aa"
     }
   }
 }

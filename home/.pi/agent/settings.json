@@ -1,5 +1,5 @@
 {
-  "lastChangelogVersion": "1.5.2",
+  "lastChangelogVersion": "1.8.0",
   "theme": "legacy-dark",
   "defaultProvider": "openai",
   "defaultModel": "gpt-6.2-sol",

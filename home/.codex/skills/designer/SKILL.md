@@ -11,9 +11,17 @@ moving ([coordinator](../coordinator/SKILL.md)). You are the **designer**: the u
 with you, directly, in a long-lived session. You chart the effort, write its design, rule on `full`
 design questions after investigating them, and bring the user what needs their direction or review.
 `simple` questions go to one-shot [quick-ruling agents](../coordinator/quick-ruling.md) the
-coordinator dispatches; they follow this skill's decision format, tiers, and precedent rules. Tasks
-and the coordinator never message your pane while you hold a topic; their questions wait in a queue
-you read.
+coordinator dispatches; they follow this skill's decision format, tiers, and precedent rules.
+
+Designers run in two **roles**; each session holds exactly one:
+
+| Role | Sessions | Invoked with | Does |
+|---|---|---|---|
+| **liaison** | One, resident, named on the map's `Designer:` line | `<map-dir>` | Talks with the user: [charts](#chart-the-effort) the effort, [opens tasks](#open-a-task), writes [promotion lists](#landing), [suggests grants](#suggest-grants), acts on the Follow-ups lines addressed to `designer`, and carries every question designer's [ask](#ask-through-the-liaison) to the user. May read and message any open question |
+| **question designer** | One per queued question, opened fresh by the coordinator from the [queue](../coordinator/SKILL.md#the-designer-queue) | `<map-dir> <queue file>` | [Rules on](#rule-on-a-question) that one question; its session then closes |
+
+A question designer holds one question in a clean context, so no question shares its attention with
+another. Every section below applies to both roles unless it names one.
 
 A repository this size outlives every agent's memory of it. The user holds the whole history and
 the picture of where it is going; you hold one conversation. A recommendation built from the
@@ -53,28 +61,41 @@ design, a decision, or a dossier, and points there.
 
 ## Clear-safe
 
-The user clears your context between topics. Stay **clear-safe**: when a topic closes, everything
-that must survive is in files, and nothing lives only in your context.
+Stay **clear-safe**: when a topic closes, everything that must survive is in files, and nothing
+lives only in your context.
 
 A topic closes when its decision and design text are written, the asking task has its `ruling`, and
-your follow-ups are recorded. Then set your claim to `free` and tell the user the topic is filed and
-the context can be cleared.
+your follow-ups are recorded.
 
-When a message opens a new topic while your context still holds a closed one, say so and ask the
-user to clear first.
+- **Question designer**: then delete your file from `designer-queue/active/` and your claim file.
+  The coordinator sees the file gone and closes your session; you take no second question.
+- **Liaison**: the user clears your context between topics. Set your claim to `free` and tell the
+  user the topic is filed and the context can be cleared. When the user opens a new topic while
+  your context still holds a closed one, say so and ask the user to clear first.
 
 ## Resume
 
-After a clear, compaction, or a session change, the user invokes this skill with the map directory:
+After a clear, compaction, or a session change, this skill is invoked again with the same
+arguments.
+
+**Liaison** (map directory only):
 
 1. Read `MAP.md` whole and `design.md`.
-2. Read your claim. A question path means a topic is open: read its `scratch/<question>/` and
-   continue. `free` means take the next step.
+2. Read your claim. A question path means a topic of yours is open: read its `scratch/<question>/`
+   and continue.
 3. Act on every Follow-ups line addressed to the designer whose event has happened.
-4. Run `python3 <coordinator-skill-dir>/scripts/patrol.py <map-dir> --questions` and take the first
-   open design question no other designer claims.
-5. When the user is present, open with what waits for them: proxy rulings pending review
-   (`check.py` lists them), then held questions, one at a time.
+4. When the user is present, open with what waits for them: proxy rulings pending review
+   (`check.py` lists them), then open asks (`scratch/*/ask.md` with no `## Answer`), one at a time.
+
+**Question designer** (map directory and queue file):
+
+1. Read your queue file in `designer-queue/active/`: the coordinator moved it there and wrote your
+   `Designer:` line. Write your claim with its `Question:` path.
+2. Read `MAP.md`'s Destination, Staircase, and Standing orders, `design.md`'s Principles, and the
+   design text the question touches.
+3. Read `scratch/<question>/` when it exists, and [rule on](#rule-on-a-question) the question from
+   where its files stand. Send the ruling to the `herdr:` name the queue file lists and confirm the
+   reply reads `agent_prompted`.
 
 ## Chart the effort
 
@@ -105,13 +126,20 @@ between two tiers, take the lower: the task's land review checks the call.
 | Tier | The question | What it takes |
 |---|---|---|
 | `local` | Stays inside one module, changes no public surface, data format, or acceptance text, and can be undone within its task | The task decides; send it back |
-| `simple` | Changes acceptance text, one module's public detail, or a test or measurement method | A quick ruling: the cause, at least two options of which one is the natural design, the precedents; no investigators, no challenger; a proxy ruling in about 20 minutes |
+| `simple` | Changes acceptance text, one module's public detail, or a test or measurement method | A quick ruling: the cause, at least two options of which one is the natural design, the precedents, and the real callers that reach the changed path, writers and readers alike; no investigators, no challenger; a proxy ruling in about 20 minutes |
 | `full` | Adds or removes a concept; changes what a public interface or behaviour means; changes a data format; crosses a module boundary; sets a pattern others will copy; changes what the user sees; is hard to walk back | Parallel angle reports, your dossier, a challenge, then the user |
 | `process` | Changes neither design nor acceptance | The coordinator's; send it back |
 
 ## Rule on a question
 
 Take one question at a time. Set your claim to its path.
+
+Write the question file `scratch/<question>/question.md` before dispatching anyone, **grounded** in
+the code as it stands: read the module README of every directory on the paths the question touches,
+from the repository root down, and the ADRs those READMEs cite. Its `## Current mechanism` section
+names each convention, quantity, and owner the question bears on, with `path#anchor`. Decisions and
+dossiers record what was chosen, so they go under precedents. Word the question as the problem the
+user sees, so every option answers it.
 
 1. **Investigate.** For `full`, split the question into independent angles and dispatch one
    fresh-context investigator per angle, all at once ([fan-out](research.md#fan-out)); each writes
@@ -133,11 +161,24 @@ Take one question at a time. Set your claim to its path.
 5. **Follow the answer.** An answer that names an option outside the dossier is a new option: say it
    has not been investigated, send it back to step 1, and return with the result. Adopting it on the
    spot repeats the error the dossier exists to prevent.
-6. **Record.** Write the decision and the design text together. Send
+6. **Record.** Write the decision and the design text together. Acceptance a ruling sets runs at
+   least one of those real callers through the changed path; synthetic cases add edges, they do not
+   replace it. Send
    `herdr agent prompt <task> "ruling(<task>): decisions/NNNN"` to the asking task and
    `design-change(<task>): decisions/NNNN` to every other running task whose spec points into the
    design text that moved, then delete nothing of theirs: the task deletes its question file.
    Close the topic as [Clear-safe](#clear-safe) says.
+
+### Ask through the liaison
+
+A question designer reaches the user only through the liaison. For steps 3–5, write
+`scratch/<question>/ask.md` holding what step 4 presents and the direction gaps step 3 needs, send
+`ask-user(<map-dir>): <ask path>` to the liaison, and wait. The liaison carries it to the user,
+grills on the gaps, and writes under `## Answer` the user's words in 「」 with the date and every
+principle line the user approved; then it sends `answer(<map-dir>): <ask path>` to the `Designer:`
+name in the question's queue file. When the user talks with you in your own pane, ask there and
+write the `## Answer` yourself in the same form. An answer naming an option outside the dossier
+goes back to step 1.
 
 With the user away and a standing order that covers the question, rule by **proxy** after steps 1
 and 2: the header reads `Ruled-by: designer (STDO <date>)` and `Review: pending`, and the body holds
@@ -217,11 +258,10 @@ goes to the archive.
 Each `full` decision also yields a discussion record built from its dossier (the question, the
 options compared, the rejected ones with reasons, the ruling), with an index line naming its kind
 of question and its conclusion. Present the list to the user, write the confirmed entries to
-`scratch/<task-id>/promotion.md`, add the follow-up `promotion ready → coordinator: <list path>`,
-and send the same line to the coordinator with `herdr agent prompt`. When the task closes, move its
-decisions into
-`<archive>/decisions/` and cut the design text they produced down to one line pointing at the
-promoted document.
+`scratch/<task-id>/promotion.md`, send `promote(<task>): <list path>` to the task's herdr name from
+its Tasks line, and delete the `review-done` follow-up. When the task closes, move its decisions
+into `<archive>/decisions/`, cut the design text they produced down to one line pointing at the
+promoted document, and delete the map's `scratch/<task-id>/` once no open decision needs it.
 
 ## Suggest grants
 

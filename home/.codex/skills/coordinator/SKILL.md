@@ -30,9 +30,9 @@ An effort lives at `.agent_state/maps/<effort-id>/` in the main checkout.
 | `MAP.md` | `## Destination`, `## Staircase`, `## Tasks`, `## Follow-ups`, `## Not yet specified`, `## Out of scope`, `## Standing orders` | Tasks: you. Follow-ups: each role its own lines. The rest: the designer |
 | `design.md`, `design/<topic>.md`, `decisions/` | Current design and the rulings behind it | The designer |
 | `retired/` | Superseded decisions and lapsed standing orders | The role that retires them |
-| `scratch/` | `status.md` (you), `<task-id>/` (that task's Orchestrator: evidence a later decision needs), `<question>/` (the designer: dossiers), `designer-<name>.md` (that designer's claim), `designer-coordination/` (decision-number reservations and quick-ruling claims) | As named |
+| `scratch/` | `status.md` (you), `<task-id>/` (that task's Orchestrator: evidence a later decision needs), `<question>/` (the designer: dossiers), `designer-<name>.md` (that designer's claim), `designer-queue/` (the [queue](#the-designer-queue)), `designer-coordination/` (decision-number reservations and quick-ruling claims) | As named |
 
-- **Tasks**: first lines `Coordinator: <herdr-name>` and `Designer: <herdr-name>[, <herdr-name>]`,
+- **Tasks**: first lines `Coordinator: <herdr-name>` and `Designer: <the liaison's herdr-name>`,
   then one line per task:
   `- <task-id> — step <n> — Base: <task-id|none> — herdr: <name> — planned|running|landed`.
   That line is the task's whole record in the map. Its progress, numbers, and evidence live in the
@@ -95,7 +95,9 @@ running task and per light change in flight.
 
 ## Messages
 
-Messages go through `herdr agent prompt <name> "<message>"` and carry pointers, never content.
+Messages go through `herdr agent prompt <name> "<message>"`. Each is one line: the message name
+from the table and its pointer, never content. A change the receiver can read from files goes
+unannounced.
 
 | Direction | Message | Meaning |
 |---|---|---|
@@ -105,11 +107,13 @@ Messages go through `herdr agent prompt <name> "<message>"` and carry pointers, 
 | task → coordinator | `promoted(<task>): <commit>`, `landed(<task>)` | Replies to your `promote` and `land` |
 | coordinator → task | `steer(<task>): <provenance>; <process instruction>` | Process guidance within existing scope, acceptance, and grants |
 | coordinator → task | `base-landed(<task>)` | Retarget and pull |
-| coordinator → task | `promote(<task>): <list path>` | Write the confirmed promotion text as the task's last commit before landing |
+| liaison (or coordinator) → task | `promote(<task>): <list path>` | Write the confirmed promotion text as the task's last commit before landing |
 | coordinator → task | `land(<task>): 「<user's words>」` or `land(<task>): STDO <date>` | Land, on the quoted instruction or the named grant |
 | designer or quick-ruling agent → task | `ruling(<task>): decisions/NNNN`, `design-change(<task>): decisions/NNNN` | A design ruling; the task updates its spec to match |
-| coordinator → designer | `queue(<map-dir>): <question path>` | A `full` question waits; sent only to a designer whose claim file reads `free` |
-| designer → coordinator | `promotion ready → coordinator: <list path>` | A promotion list is ready; it also stands as a Follow-ups line |
+| coordinator → question designer | `/skill:designer <map-dir> <active file>` | Rule on this one [queued](#the-designer-queue) question |
+| question designer → liaison | `ask-user(<map-dir>): <ask path>` | Carry this ask to the user |
+| liaison → question designer | `answer(<map-dir>): <ask path>` | The user's answer is written in the ask |
+| coordinator → liaison | `review-done(<task>): <report path>`, `landed(<task>)` | Write the promotion list; the task landed, archive its decisions |
 
 A task that sends anything else (progress, acknowledgements) gets one `steer` naming this table.
 You read task state with `patrol.py`.
@@ -129,14 +133,43 @@ Read the `Tier:` line of the question file.
   task can [handle itself](../task-flow/SKILL.md#mapped-tasks) gets a `steer` naming that list.
 - **`local`** sent by mistake: reply `steer` telling the task to decide it and record it under
   `## Local decisions`.
-- **`simple`**: dispatch one [quick-ruling agent](quick-ruling.md) for it at once. When the agent
-  reports the question is really `full` or needs the user's direction, treat it as `full`.
-- **`full`**: leave the file in place; it is the resident designer's queue entry. When a designer's
-  `scratch/designer-<name>.md` reads `free`, send that designer `queue(<map-dir>): <question path>`.
-  Otherwise do nothing: a designer in conversation picks it up when its topic closes.
+- **`simple`**: dispatch one [quick-ruling agent](quick-ruling.md) for it at once, or queue it
+  when it follows a ruling the designer wrote. When the agent reports the question is really `full`
+  or needs the user's direction, treat it as `full`.
+- **`full`**: queue it.
 - A `process` question that turns out to change behaviour, an interface, a data format, scope, or
   acceptance text is a design question: reply `steer` telling the task to relabel it, and treat it
   as one.
+
+### The designer queue
+
+The **queue** is `scratch/designer-queue/`: one file per question waiting for a designer, so a
+question never waits on a message or a claim. Queue a question by writing
+`<YYYYMMDDTHHMMSS>-<task-id>-<slug>.md`, so name order is arrival order, holding these lines:
+
+```
+Question: <question path>
+Tier: full|simple
+Task: <task-id>
+herdr: <the asking task's name from its Tasks line>
+Blocks: <what waits on the ruling>
+```
+
+Each queue file gets its own **question designer**: a fresh session that rules on that question
+alone ([designer roles](../designer/SKILL.md)). Keep up to four question designers working; one
+waiting on an `answer` from the liaison does not count. Open one for the oldest waiting file
+whenever fewer are working:
+
+1. Move the file into `designer-queue/active/` and add the line `Designer: dq-<slug>`, at most 32
+   characters.
+2. `herdr workspace create --cwd <repo> --label dq-<slug> --no-focus`, then
+   `herdr agent start dq-<slug> --kind pi --pane <pane>`; the user may name another kind.
+3. Send `/skill:designer <map-dir> <active file path>` (`/designer` in a Claude session) and confirm
+   the agent turns `working`.
+
+A question designer closes its topic by deleting its active file; once patrol or the stall watcher
+shows the file gone, close that workspace. An active file whose `Designer:` agent is gone gets a fresh question designer on the same
+file.
 
 ## Compute grants
 
@@ -153,11 +186,12 @@ with the itemised estimate; answer from the estimate and what the acceptance nee
 ## Landing
 
 - On `review-done(<task>)`: add the follow-up
-  `review-done(<task>) → designer: promotion list; <report path>`. The designer lists the decisions
-  whose `Task:` names this task with their destination and text, and sends you
-  `promotion ready → coordinator: <list path>`. Chores like this list may also go to a one-shot
-  subagent with the same brief.
-- On `promotion ready`: send `promote(<task>): <list path>`. On `promoted(<task>)`, check before
+  `review-done(<task>) → designer: promotion list; <report path>` and send the liaison
+  `review-done(<task>): <report path>`. The liaison lists the decisions whose `Task:` names this
+  task with their destination and text, and sends the task `promote(<task>): <list path>` itself.
+  When the liaison is busy, a one-shot subagent may write the list with the same brief; you then
+  send `promote`.
+- On `promoted(<task>)`, check before
   sending `land`: the target branch is an ancestor of the commit, the integration is clean, the
   files added since the reviewed candidate are the promotion's, and files the repository protects
   are untouched. Then send `land(<task>)` quoting the user's instruction or a standing order that
@@ -166,8 +200,9 @@ with the itemised estimate; answer from the estimate and what the acceptance nee
   moved, and task-flow has it reconcile and run the checks the incoming files affect.
 - While the user is away, a landing standing order still lands the task once its
   module-documentation entries are in. ADR and agent-instruction entries wait for the user.
-- On `landed(<task>)`: mark the line `landed`, send `base-landed` to every task stacked on it, write
-  the user the landing summary, and run the worktree clean-up in [Placement](#placement).
+- On `landed(<task>)`: mark the line `landed`, send `base-landed` to every task stacked on it and
+  `landed(<task>)` to the liaison, write the user the landing summary, and run the worktree clean-up
+  in [Placement](#placement).
 - On `blocked`: settle what is yours to rule; a design blocker becomes a design question.
 
 ## Patrol
@@ -177,6 +212,12 @@ unless the order names an interval. A Claude Code cron lives only in your sessio
 seven days, so on [resume](#resume) list the existing schedules and create one only when none
 remains.
 
+Between passes, keep `python3 <skill-dir>/scripts/stall_watch.py <map-dir> <state-file>` running
+in the background, with the state file in your scratchpad. It exits with a `stall report:` when a
+task sits idle with nothing pending, an agent blocks on a dialog, a pi subagent loses its pane, or
+the designer queue needs a question designer opened or closed. Handle each line, then start it
+again; `--help` lists the conditions.
+
 Each pass:
 
 1. Run `python3 <skill-dir>/scripts/patrol.py <map-dir>` and overwrite `scratch/status.md` with its
@@ -185,10 +226,12 @@ Each pass:
    and the open design questions.
 2. Run `python3 <skill-dir>/scripts/state.py <repo>` and append its output to `scratch/status.md`.
 3. Prompt an idle task with its frontier ticket numbers. Restore a missing name as in
-   [Resume](#resume). Answer open `process` questions.
+   [Resume](#resume). Answer open `process` questions. Open question designers for waiting queue
+   files ([queue](#the-designer-queue)).
 4. Rewrite the entries listed under `tidy suggested:`.
-5. Spot-check one task per pass, rotating through them: every `done` ticket has its acceptance
-   checked or an evidence path; same-kind slices run as one batch; nothing is built beyond its
+5. Spot-check one task per pass, rotating through them: every acceptance item of a `done` ticket
+   has its evidence named in the task's `scratch/` (a ticket changes only its `Status:` line, so
+   its boxes stay unticked); same-kind slices run as one batch; nothing is built beyond its
    ticket; a flagged harness becomes one 100–200 line script that reuses existing tools; a harness
    that broke on its own bug three times is walked by hand once before it is automated again. Steer
    what you find.
@@ -201,7 +244,7 @@ A file's place follows from who owns it and how long it lives.
 |---|---|---|---|
 | One ticket | Gate logs, red-green evidence, the doc-search hit list | `plans/<task>/scratch/<ticket>/` | At collection |
 | One task | Open questions, the run ledger, the land-review report | `plans/<task>/scratch/` | At task close |
-| The effort | Evidence a later decision needs, dossiers | The map's `scratch/` | At effort close |
+| The effort | Evidence a later decision needs, dossiers | The map's `scratch/` | By the liaison once no open decision needs it; the rest at effort close |
 | For good | Data and conclusions others rely on | Git, where the repository's instructions say | — |
 
 - `.agent_state/` holds only the directories the workflow defines (`plans`, `maps`, `archives`,

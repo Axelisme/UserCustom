@@ -16,7 +16,9 @@ in order, before reading the code in question:
 2. The map's `design.md`, its `## Principles` section first.
 3. The repository's ADR index and the ADRs of the domains the question touches; then its record of
    past discussions, by the index.
-4. The repository's agent instructions on code quality and module placement.
+4. The module README of every directory on the paths of the code in question, and every README or
+   ADR that defines a quantity the question touches, found by searching its name.
+5. The repository's agent instructions on code quality and module placement.
 
 Then dig into your angle. Write `scratch/<question>/angle-<name>.md`, at most 80 lines, with bulky
 evidence in files beside it:
@@ -60,7 +62,8 @@ mark.
    - **Fix the cause** found in section 2.
    - **Natural**: the design you would choose starting from nothing, with what moving to it costs.
 
-   Fields: what changes; who calls it and what they must change; failure modes; cost to build;
+   Fields: what changes; who calls it or reaches the changed path, writers and readers alike, and
+   what they must change; failure modes; cost to build;
    whether it can be walked back; which precedents and principles it follows or breaks. Add further
    options where they differ in a decision the reader could act on.
 6. **Evidence.** For each number and each claim the options rest on, the command, path, or report

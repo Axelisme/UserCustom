@@ -110,6 +110,24 @@ def claims(map_dir: Path) -> dict[str, str]:
     return held
 
 
+def designer_queue(map_dir: Path) -> str:
+    """Describe the designer queue: waiting files, oldest first, and each active file's designer."""
+    queue = map_dir / "scratch" / "designer-queue"
+    waiting = sorted(p.name for p in queue.glob("*.md")) if queue.is_dir() else []
+    active = sorted((queue / "active").glob("*.md")) if queue.is_dir() else []
+    oldest = f", oldest {waiting[0]}" if waiting else ""
+    holders = []
+    for path in active:
+        names = [
+            line.split(":", 1)[1].strip()
+            for line in path.read_text(encoding="utf-8", errors="replace").splitlines()
+            if line.startswith("Designer:")
+        ]
+        holders.append(names[-1] if names else "?")
+    held = f" ({', '.join(holders)})" if holders else ""
+    return f"designer queue: {len(waiting)} waiting{oldest}; {len(active)} active{held}"
+
+
 def dir_bytes(path: Path) -> int:
     return sum(f.stat().st_size for f in path.rglob("*") if f.is_file() and not f.is_symlink())
 
@@ -196,6 +214,7 @@ def main(argv: list[str], herdr: Callable[[list[str]], str] = herdr_cli) -> int:
         if line.startswith("tidy suggested:"):
             print(line)
     print(f"design questions open: {len(design_questions)}")
+    print(designer_queue(map_dir))
     print(f"MemAvailable {mem_available_gb()}")
     return 0
 

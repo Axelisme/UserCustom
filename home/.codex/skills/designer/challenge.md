@@ -26,6 +26,9 @@ what is wrong or missing, and what would settle it. End with `pass` or `return`.
    design a real design or the current one renamed?
 5. **Evidence.** Pick the three numbers the choice leans on hardest and follow each to its command
    or path.
+6. **Conventions.** For each quantity or convention the options touch (a field name, a unit, a time
+   frame), search the repository's READMEs and ADRs by its name. The dossier cites the owning
+   definition; a second convention for the same quantity, or an option that adds one, is a finding.
 
 ## Checks on an elicitation
 

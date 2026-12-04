@@ -28,4 +28,5 @@ Write `scratch/<slug>/brief.md` in the map:
    finish.
 
 A light change is done when its branch is merged, the affected tests are green, and its branch,
-its worktree with each parent directory left empty, and `scratch/<slug>/` are deleted.
+its worktree with each parent directory left empty, its `${PYTHONPYCACHEPREFIX}/<worktree absolute
+path>` bytecode directory when that variable is set, and `scratch/<slug>/` are deleted.

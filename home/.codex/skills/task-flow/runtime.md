@@ -29,7 +29,8 @@ either can pick up the other's task.
 Collect and drop delete untracked files in the lane. Move anything worth keeping to `scratch/` first.
 
 Removing a lane or an integration, in either runtime, includes each parent directory it leaves
-empty under `.agent_state/worktrees/`.
+empty under `.agent_state/worktrees/`, and, when `PYTHONPYCACHEPREFIX` is set, the bytecode
+directory `${PYTHONPYCACHEPREFIX}/<worktree absolute path>`.
 
 ## Claude
 

@@ -96,7 +96,9 @@ Then continue the frontier.
 1. Create the task directory with `INDEX.md` holding the Goal.
 2. Run to-spec, then to-tickets, publishing into this task directory instead of `.scratch/`. Their
    confirmation steps (seams, ticket breakdown) are the user approval of spec and tickets. Each
-   ticket gets `**Status:** ready`.
+   ticket gets `**Status:** ready`. After approval, a change to spec or tickets that alters scope,
+   an interface, or acceptance enters through a decision or a `design-change`, so the approved
+   version stays reconstructible; wording fixes go straight in.
 3. Create the integration branch from the user's target branch, or from the base task's integration
    for a [stacked task](#stacked-tasks); read [runtime.md](runtime.md) for the operations.
 

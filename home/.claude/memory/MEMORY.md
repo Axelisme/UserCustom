@@ -1,1 +1,2 @@
-- [工程与操作习惯](engineering-habits.md) — 改动前查读取方、先读源码、竞态查架构、测试不靠计时、bug 当场修、装工具、配额重试、委派给 pi
+- [工程与操作习惯](engineering-habits.md) — 改动前查读取方与产生方、先读源码、竞态查架构、测试不靠计时、bug 当场修、装工具、配额重试、独立 session 用 pi 或 agy、不用 Claude（除非用户要求；Claude subagent ≤3）、session 失去理由就回收
+- [記憶範圍只限 runtime](memory-scope-runtime-only.md) — 與 Claude 等 runtime 無關的內容一律不建記憶，也不提議

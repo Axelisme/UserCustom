@@ -61,9 +61,10 @@ Each write replaces or adds a whole entry. Records never accumulate appended his
   to by a condition ("when you need X, read `spec/x.md`").
 - **Decisions**: when the user answers a design question. Ask in the reply with scenario, options,
   and a recommendation. The file starts with `Supersedes: <numbers>` or `Supersedes: none`, then
-  holds the question as asked, the adopted option in full, and the answer verbatim in 「」; a
-  rejected option keeps one line with its reason. In the same write, update the spec text the
-  decision changes and move every superseded decision to `retired/`.
+  holds the question as asked, the adopted option in full, its scope (this task, one module, the
+  repository, or global) and duration (a one-off exception, this task, or a standing rule), and the
+  answer verbatim in 「」; a rejected option keeps one line with its reason. In the same write,
+  update the spec text the decision changes and move every superseded decision to `retired/`.
 - **Ticket `Status:`**: the Orchestrator alone sets `ready` → `doing` once the dispatch succeeds and
   `doing` → `done` at collection. A ticket the user drops moves to `retired/`.
 - **Scratch**: one file per purpose, overwritten in place; no versioned copies, no checkout copies.
@@ -95,8 +96,11 @@ Then continue the frontier.
 
 1. Create the task directory with `INDEX.md` holding the Goal.
 2. Run to-spec, then to-tickets, publishing into this task directory instead of `.scratch/`. Their
-   confirmation steps (seams, ticket breakdown) are the user approval of spec and tickets. Each
-   ticket gets `**Status:** ready`. After approval, a change to spec or tickets that alters scope,
+   confirmation steps are the user approval of spec and tickets. At spec confirmation, show the old
+   and new code for each public interface the task adds or changes: the signature and one call
+   example for each version. For a new interface, say there is no old version. Leave out tests and
+   implementation details. The tdd skill treats an interface approved here as a confirmed seam.
+   Each ticket gets `**Status:** ready`. After approval, a change to spec or tickets that alters scope,
    an interface, or acceptance enters through a decision or a `design-change`, so the approved
    version stays reconstructible; wording fixes go straight in. A change that only alters blocking
    edges, leaving scope, interfaces, and acceptance as approved, is the Orchestrator's: edit the
@@ -302,13 +306,14 @@ grant. Land with the operation in [runtime.md](runtime.md).
 
 ## Close
 
-1. **Promote** every in-force decision to where its rule lives once the task is archived, then show
-   the user the list and write the ones they confirm:
+1. **Promote** each in-force decision that outlasts the task. Show the user a promotion list with
+   the destination, scope, and duration of each decision. Write only the items the user confirms:
    - a component's placement, responsibility, or cross-module boundary → an ADR, written with
-     domain-modeling, carrying the ruling date and the user's words in 「」;
+     domain-modeling, carrying the ruling date and the provenance the repository documents for rulings;
    - one module's behaviour or format → that module's documentation, docstring, or a test;
-   - how work runs in this repository → the repository's agent instructions;
-   - a choice that only steered this task → stays in the archive.
+   - how work runs in this repository → the repository's agent instructions.
+
+   A one-off exception or a decision whose duration is this task stays in the archive.
 
    Read `retired/` here for the history.
 2. Search `.agent_state/plans/`, `.agent_state/maps/`, and tracked files for paths into this task's

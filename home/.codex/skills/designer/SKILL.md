@@ -52,9 +52,9 @@ In the map directory `.agent_state/maps/<effort-id>/` ([layout](../coordinator/S
 **Design** is the current state; **decisions** are the reasons. Every ruling updates the design text
 it changes in the same write, so a task reads design and never needs a decision. A decision starts
 with `Supersedes: <numbers>|none` and `Task: <task-id>|effort|unopened (<topic>)`, then holds the
-question as asked, the adopted option in full, the answer verbatim in 「」, each rejected option in
-one line, and the precedents it follows, distinguishes, or overrules. Superseded files move to
-`retired/`. A decision leaves the map when its task closes.
+question as asked, the adopted option in full, a line with its scope and duration, the answer
+verbatim in 「」, each rejected option in one line, and the precedents it follows, distinguishes, or
+overrules. Superseded files move to `retired/`. A decision leaves the map when its task closes.
 
 Each write replaces or adds a whole entry. A one-line entry that needs more sends the detail to
 design, a decision, or a dossier, and points there.
@@ -126,7 +126,7 @@ between two tiers, take the lower: the task's land review checks the call.
 | Tier | The question | What it takes |
 |---|---|---|
 | `local` | Stays inside one module, changes no public surface, data format, or acceptance text, and can be undone within its task | The task decides; send it back |
-| `simple` | Changes acceptance text, one module's public detail, or a test or measurement method | A quick ruling: the cause, at least two options of which one is the natural design, the precedents, and the real callers that reach the changed path, writers and readers alike; no investigators, no challenger; a proxy ruling in about 20 minutes |
+| `simple` | Changes acceptance text, one module's public detail, or a test or measurement method | A quick ruling: the cause, at least two options with scope and duration, one of which is the natural design, the precedents, and the real callers that reach the changed path, writers and readers alike; no investigators, no challenger; a proxy ruling in about 20 minutes |
 | `full` | Adds or removes a concept; changes what a public interface or behaviour means; changes a data format; crosses a module boundary; sets a pattern others will copy; changes what the user sees; is hard to walk back | Parallel angle reports, your dossier, a challenge, then the user |
 | `process` | Changes neither design nor acceptance | The coordinator's; send it back |
 
@@ -139,7 +139,9 @@ the code as it stands: read the module README of every directory on the paths th
 from the repository root down, and the ADRs those READMEs cite. Its `## Current mechanism` section
 names each convention, quantity, and owner the question bears on, with `path#anchor`. Decisions and
 dossiers record what was chosen, so they go under precedents. Word the question as the problem the
-user sees, so every option answers it.
+user sees, so every option answers it. Each option you present to the user or liaison states its
+scope (this task, one module, the repository, or global) and duration (a one-off exception, this
+task, or a standing rule).
 
 1. **Investigate.** For `full`, split the question into independent angles and dispatch one
    fresh-context investigator per angle, all at once ([fan-out](research.md#fan-out)); each writes
@@ -155,9 +157,9 @@ user sees, so every option answers it.
    dossier, or dispatch one investigator for that gap alone. A new option it raises goes back to
    step 1 as one more angle.
 3. **Elicit direction** for the dossier's direction gaps ([below](#elicit-direction)).
-4. **Ask the user** in your reply: the question, the cause, the options with a concrete example and
-   cost each, the precedents and your stance on each, and a recommendation naming what would change
-   it. One question per reply.
+4. **Ask the user** in your reply: the question, the cause, and the options, each with a concrete
+   example, cost, scope, and duration. Give the precedents and your stance on each, and a
+   recommendation naming what would change it. One question per reply.
 5. **Follow the answer.** An answer that names an option outside the dossier is a new option: say it
    has not been investigated, send it back to step 1, and return with the result. Adopting it on the
    spot repeats the error the dossier exists to prevent.
@@ -222,20 +224,21 @@ The user cannot recite a complete picture on request; it surfaces against concre
 out with grilling, anchored on the decision in hand.
 
 - **Agenda.** Start from the dossier's direction gaps: what choosing between its options needs that
-  no document answers. Ask each as a concrete scenario with options. The agenda is where you start.
-  Each answer opens its own follow-ups; ask them.
+  no document answers. Ask each as a concrete scenario with options that state their scope and
+  duration. The agenda is where you start. Each answer opens its own follow-ups; ask them.
 - **Boundary.** For each principle the user states, ask when they would choose the other way.
 - **Prediction.** A principle is understood when you can predict the user with it. Take another
   concrete case from the repository that the conversation has not touched, state what the principle
   implies there, and ask whether that is right. A "no" means the principle is incomplete: keep
   asking.
-- **Line.** Write each principle as one line: the rule, an example, its boundary, the user's words
-  in 「」 with the date, and the question it came from. Show it; write it under `## Principles` in
-  `design.md` once the user approves it, and cite it in the decision. It is promoted to the domain's
-  ADR with that decision; intended direction not yet built is promoted to an ADR draft.
-- **Review** (`full` only). Give the challenger the lines and the exchange: it checks that the lines
-  suffice to choose among the options, that nothing the user said went unrecorded, and that no
-  answer was taken without a follow-up.
+- **Line.** Write each principle as one line: the rule, an example, its boundary including scope and
+  duration, the ruling date, and the question it came from. If the user's words add a constraint or
+  reason beyond the rule, quote one sentence in 「」. Show the line; write it under `## Principles` in
+  `design.md` once the user approves it, and cite it in the decision. See [Landing](#landing) for
+  where the line goes when the decision is promoted.
+- **Review** (`full` only). Give the challenger the lines and the exchange. It checks that the lines
+  suffice to choose among the options and record the approved principles and any constraints or
+  reasons beyond their rules. It also checks that no answer was taken without a follow-up.
 
 Elicit when charting an effort, before each `full` ruling, and whenever the user questions or
 overturns a recommendation: ask for the principle behind it, so the next dossier starts with it.
@@ -244,16 +247,16 @@ overturns a recommendation: ask for the principle behind it, so the next dossier
 
 On the follow-up `review-done(<task>) → designer: promotion list`: go through every decision whose
 `Task:` names the task and list only what landing requires: the ADR and documentation sentences the
-landed code needs, and the discussion records the repository's rules require. Every other decision
-goes to the archive.
+landed code needs, and the discussion records the repository's rules require. Each promotion entry
+names its destination, scope, and duration. Every other decision goes to the archive.
 
 | The decision is about | Destination |
 |---|---|
-| A component's placement, responsibility, or cross-module boundary; a principle line | The domain's ADR, with the ruling date and the user's words |
+| A one-off exception or a decision whose duration is this task | The archive |
+| A component's placement, responsibility, or cross-module boundary; a principle line | The domain's ADR, with the ruling date and the provenance the repository documents for rulings |
 | Direction approved but not yet built | An ADR draft |
 | One module's behaviour or format | That module's documentation, docstring, or a test |
 | How work runs in this repository | The repository's agent instructions |
-| A choice that only steered this task | The archive |
 
 Each `full` decision also yields a discussion record built from its dossier (the question, the
 options compared, the rejected ones with reasons, the ruling), with an index line naming its kind

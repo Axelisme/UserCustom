@@ -63,9 +63,9 @@ mark.
    - **Natural**: the design you would choose starting from nothing, with what moving to it costs.
 
    Fields: what changes; who calls it or reaches the changed path, writers and readers alike, and
-   what they must change; failure modes; cost to build;
-   whether it can be walked back; which precedents and principles it follows or breaks. Add further
-   options where they differ in a decision the reader could act on.
+   what they must change; scope and duration; failure modes; cost to build; whether it can be
+   walked back; which precedents and principles it follows or breaks. Add further options where
+   they differ in a decision the reader could act on.
 6. **Evidence.** For each number and each claim the options rest on, the command, path, or report
    that reproduces it.
 7. **Recommendation**, in a separate file `recommendation.md`: the option you would choose, the

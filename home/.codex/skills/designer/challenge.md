@@ -36,7 +36,8 @@ When you are given principle lines and the exchange that produced them:
 
 1. Do the lines suffice to choose among the dossier's options? Name the option pair they leave
    undecided.
-2. Did the user say something that no line records?
+2. Do the lines record every approved principle? When the user's words add a constraint or reason
+   beyond a rule, does the line quote a sentence that captures it?
 3. Was any answer taken without a follow-up: a principle with no boundary asked, or no prediction
    put to the user?
 

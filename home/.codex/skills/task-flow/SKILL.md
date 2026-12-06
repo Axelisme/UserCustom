@@ -98,7 +98,9 @@ Then continue the frontier.
    confirmation steps (seams, ticket breakdown) are the user approval of spec and tickets. Each
    ticket gets `**Status:** ready`. After approval, a change to spec or tickets that alters scope,
    an interface, or acceptance enters through a decision or a `design-change`, so the approved
-   version stays reconstructible; wording fixes go straight in.
+   version stays reconstructible; wording fixes go straight in. A change that only alters blocking
+   edges, leaving scope, interfaces, and acceptance as approved, is the Orchestrator's: edit the
+   tickets and report it in one line.
 3. Create the integration branch from the user's target branch, or from the base task's integration
    for a [stacked task](#stacked-tasks); read [runtime.md](runtime.md) for the operations.
 
@@ -113,10 +115,16 @@ The **frontier** is every `ready` ticket whose blockers are all `done`.
    (`02-multiply`) and dispatch a `task-implementer` in the background. The dispatch carries pointers,
    not copies: task path, ticket path, lane path, gate commands with cwd, `scratch/<ticket>/` for
    logs, and an absolute path to the tdd `SKILL.md` readable by the child. Resolve and verify the
-   skill path before dispatch; a missing or unreadable path blocks dispatch.
+   skill path before dispatch; a missing or unreadable path blocks dispatch. A gate that compares
+   the lane with integration (changed files, a diff, a ratchet) takes its base as
+   `$(git merge-base HEAD <integration>)`, evaluated at each run: integration moves while the lane
+   runs and the lane may pull it, so neither the branch name nor a SHA fixed at dispatch isolates
+   the lane's own change.
 2. Continue independent work while lanes run. When nothing independent remains, end the turn.
 3. On a COMPLETED result, check the implementer's gate receipts against acceptance and rerun one
-   gate yourself as a spot check; rerun the rest only where a receipt is missing or suspect. Pass:
+   gate yourself as a spot check, with its receipt's command, cwd, and env as written; a receipt
+   that cannot be rerun as written counts as missing. Rerun the rest only where a receipt is missing
+   or suspect. Pass:
    collect the lane into integration, set `done`, and delete `scratch/<ticket>/`. Fail: send the
    failure back through a fresh dispatch on the same lane. On BLOCKED, settle the blocker as a
    question, then dispatch fresh on the same lane.
@@ -154,6 +162,9 @@ documents the change can make stale, two ways:
 Use the repository's tool for this when its instructions name one. Keep the list in
 `scratch/<ticket>/doc-hits.md` and give every hit one word: `unrelated`, `consistent`, or `updated`.
 At collection, rerun the list and collect only when every hit carries its word.
+A hit in an agent instruction file (`CLAUDE.md`, `AGENTS.md`, a skill) is not the implementer's to
+edit: it goes to the user as a question, and the task does not land until the user rules on the
+text.
 
 **Red-green proof.** Before implementing changed behaviour, run its new tests red on the missing
 behaviour. A failed assertion or missing function or attribute introduced by the ticket qualifies;

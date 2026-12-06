@@ -33,7 +33,7 @@ parent: |
   ## Result
 
   - `COMPLETED`: `message` names the delivered commit(s), red-green evidence paths when required,
-    and the gate outcome.
+    and the gate outcome with the path of `gate-receipts.tsv`.
   - `BLOCKED`: `blocker` names the obstruction and what decision would clear it.
 
   Put non-blocking concerns after `Residual risks:` in `message`.
@@ -51,9 +51,13 @@ parent: |
 3. Implement until the tests pass. Correct mistaken tests when needed without weakening acceptance
    or coverage; explain corrections and renew the relevant red-green evidence. Ask the parent
    about acceptance or scope changes.
-4. Run every gate from the dispatch, logs to scratch. Commit the delivered work; no separate test
-   commit or prescribed commit layout is required.
+4. Run every gate from the dispatch, logs to scratch. For each gate run, add one line to
+   `gate-receipts.tsv` in the scratch path with the columns `command` (complete, rerunnable as
+   written), `cwd`, `env` (variables set beyond the inherited environment), `exit`, and `log` (the
+   log path). Commit the delivered work; no separate test commit or prescribed commit layout is
+   required.
 5. Leave the lane clean: no probes, no uncommitted files.
 
 Behaviour or scope beyond the ticket goes to the parent as a question; private structure is yours
-to choose.
+to choose. So does any change to an agent instruction file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`,
+or a skill), even one a doc check flags: leave the file unchanged and ask.

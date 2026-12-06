@@ -273,7 +273,7 @@ like its own; read them on entry. The coordinator's herdr name is `<name>` in th
   counts as the user's instruction to land.
 - **On `promote(<task>): <list path>`**: write each listed text at its destination as one commit on
   the integration, re-run the gates those files require, and send `promoted(<task-id>): <commit>`.
-  For a mapped task this replaces Close step 3.
+  For a mapped task this replaces Close step 1.
 - **Before `promoted` and `landed`**, when the target branch has moved past your integration,
   reconcile it and run the checks the incoming files affect. A tool error on the way is yours to fix
   and continue; a red result on the candidate itself stops the step with `blocked(<task-id>)`.
@@ -308,16 +308,9 @@ grant. Land with the operation in [runtime.md](runtime.md).
 
 ## Close
 
-1. Search `.agent_state/plans/`, `.agent_state/maps/`, and tracked files for paths into this task's
-   `scratch/`. Move each referenced item into the archive and tell its referrer the new path; then
-   list the rest of `scratch/` to the user and delete it. Data held under an earlier approval, or
-   kept for a later effort, moves into the archive unchanged; name the coordinator as its owner in
-   the close report.
-2. Move the task directory to `.agent_state/archives/<task-id>/`. Deleting the archive is the user's
-   call.
-3. Once the task is archived, **promote** each in-force decision that outlasts the task. Show the
-   user a promotion list with the destination, scope, and duration of each decision. Write only
-   the items the user confirms:
+1. **Promote** each in-force decision that outlasts the task to where its rule lives once the task
+   is archived. Show the user a promotion list with the destination, scope, and duration of each
+   decision. Write only the items the user confirms:
    - a component's placement, responsibility, or cross-module boundary → an ADR, written with
      domain-modeling, carrying the ruling date and the provenance the repository documents for rulings;
    - one module's behaviour or format → that module's documentation, docstring, or a test;
@@ -328,6 +321,13 @@ grant. Land with the operation in [runtime.md](runtime.md).
    the archive.
 
    Read `retired/` here for the history.
+2. Search `.agent_state/plans/`, `.agent_state/maps/`, and tracked files for paths into this task's
+   `scratch/`. Move each referenced item into the archive and tell its referrer the new path; then
+   list the rest of `scratch/` to the user and delete it. Data held under an earlier approval, or
+   kept for a later effort, moves into the archive unchanged; name the coordinator as its owner in
+   the close report.
+3. Move the task directory to `.agent_state/archives/<task-id>/`. Deleting the archive is the user's
+   call.
 
-A mapped task skips step 3 because its decisions were promoted before landing. After step 2, send
+A mapped task skips step 1, because its decisions were promoted before landing. After step 3, send
 the coordinator the archive path so the task's decisions can move there.

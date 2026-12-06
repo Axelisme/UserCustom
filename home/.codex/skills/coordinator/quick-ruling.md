@@ -28,8 +28,9 @@ designer's session stays free for `full` questions and for talking design with t
 3. Finds the precedents and takes a stance on each.
 4. Reserves a number with the designer's `scripts/next-decision-number.sh` and writes the decision
    with `Ruled-by: designer-subagent (STDO <date>)`. It states the scope and duration of each
-   option, records the adopted option with its scope and duration in the designer's decision format,
-   and updates the `design.md` text the decision changes.
+   option and records the adopted option with its scope and duration in the designer's decision
+   format. It updates shared design text only within the ruling's scope. A ruling scoped to the
+   asking task changes no shared design text.
 5. Sends `ruling(<task>): decisions/NNNN` to the asking task, deletes its claim, and reports the
    decision path, a one-sentence ruling, and any Follow-ups line for you to write. It leaves
    `MAP.md`, the task's files, and Git untouched.

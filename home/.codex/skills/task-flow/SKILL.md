@@ -61,10 +61,10 @@ Each write replaces or adds a whole entry. Records never accumulate appended his
   to by a condition ("when you need X, read `spec/x.md`").
 - **Decisions**: when the user answers a design question. Ask in the reply with scenario, options,
   and a recommendation. The file starts with `Supersedes: <numbers>` or `Supersedes: none`, then
-  holds the question as asked, the adopted option in full, its scope (this task, one module, the
-  repository, or global) and duration (a one-off exception, this task, or a standing rule), and the
-  answer verbatim in 「」; a rejected option keeps one line with its reason. In the same write,
-  update the spec text the decision changes and move every superseded decision to `retired/`.
+  holds the question as asked, the adopted option in full, its scope and duration as the global
+  instructions define, and the answer verbatim in 「」. Keep one line per rejected option with its
+  reason. In the same write, update the spec text the decision changes and move every superseded
+  decision to `retired/`.
 - **Ticket `Status:`**: the Orchestrator alone sets `ready` → `doing` once the dispatch succeeds and
   `doing` → `done` at collection. A ticket the user drops moves to `retired/`.
 - **Scratch**: one file per purpose, overwritten in place; no versioned copies, no checkout copies.
@@ -96,10 +96,11 @@ Then continue the frontier.
 
 1. Create the task directory with `INDEX.md` holding the Goal.
 2. Run to-spec, then to-tickets, publishing into this task directory instead of `.scratch/`. Their
-   confirmation steps are the user approval of spec and tickets. At spec confirmation, show the old
-   and new code for each public interface the task adds or changes: the signature and one call
-   example for each version. For a new interface, say there is no old version. Leave out tests and
-   implementation details. The tdd skill treats an interface approved here as a confirmed seam.
+   confirmation steps are the user approval of spec and tickets. Replace to-spec's test-seam check
+   with a review of each public interface the task adds or changes. At spec confirmation, show the
+   old and new code for each interface: the signature and one call example for each version. For a
+   new interface, say there is no old version. Leave out test seams, tests, and implementation
+   details. The tdd skill treats an interface approved here as a confirmed seam.
    Each ticket gets `**Status:** ready`. After approval, a change to spec or tickets that alters scope,
    an interface, or acceptance enters through a decision or a `design-change`, so the approved
    version stays reconstructible; wording fixes go straight in. A change that only alters blocking
@@ -255,9 +256,10 @@ like its own; read them on entry. The coordinator's herdr name is `<name>` in th
   per run in `scratch/runs.md`: the command, its bound, its outcome. Past the grant, send a
   `process` question with the itemised estimate.
 - **On `ruling(<task>): <decision>` or `design-change(<task>): <decision>`**, sent by the designer:
-  read the decision and the map design it changed, then update this task's spec and tickets to
-  match. A `doing` ticket is interrupted as in [Run the frontier](#run-the-frontier); a `done`
-  ticket whose behaviour the ruling changes gets a new ticket.
+  read the decision and any map design it changed. Apply the ruling to this task's spec and tickets
+  only if the task is within its scope. A `doing` ticket is interrupted as in
+  [Run the frontier](#run-the-frontier); a `done` ticket whose behaviour the ruling changes gets a
+  new ticket.
 - **On `steer(<task>): <provenance>; <process instruction>`**: treat it as coordinator process
   guidance, not a user ruling. Provenance is `coordinator-observation`, a quoted user instruction,
   or a named standing order with its date. Check the cited authority and apply only within existing
@@ -271,7 +273,7 @@ like its own; read them on entry. The coordinator's herdr name is `<name>` in th
   counts as the user's instruction to land.
 - **On `promote(<task>): <list path>`**: write each listed text at its destination as one commit on
   the integration, re-run the gates those files require, and send `promoted(<task-id>): <commit>`.
-  For a mapped task this replaces Close step 1.
+  For a mapped task this replaces Close step 3.
 - **Before `promoted` and `landed`**, when the target branch has moved past your integration,
   reconcile it and run the checks the incoming files affect. A tool error on the way is yours to fix
   and continue; a red result on the candidate itself stops the step with `blocked(<task-id>)`.
@@ -306,23 +308,26 @@ grant. Land with the operation in [runtime.md](runtime.md).
 
 ## Close
 
-1. **Promote** each in-force decision that outlasts the task. Show the user a promotion list with
-   the destination, scope, and duration of each decision. Write only the items the user confirms:
+1. Search `.agent_state/plans/`, `.agent_state/maps/`, and tracked files for paths into this task's
+   `scratch/`. Move each referenced item into the archive and tell its referrer the new path; then
+   list the rest of `scratch/` to the user and delete it. Data held under an earlier approval, or
+   kept for a later effort, moves into the archive unchanged; name the coordinator as its owner in
+   the close report.
+2. Move the task directory to `.agent_state/archives/<task-id>/`. Deleting the archive is the user's
+   call.
+3. Once the task is archived, **promote** each in-force decision that outlasts the task. Show the
+   user a promotion list with the destination, scope, and duration of each decision. Write only
+   the items the user confirms:
    - a component's placement, responsibility, or cross-module boundary → an ADR, written with
      domain-modeling, carrying the ruling date and the provenance the repository documents for rulings;
    - one module's behaviour or format → that module's documentation, docstring, or a test;
    - how work runs in this repository → the repository's agent instructions.
 
-   A one-off exception or a decision whose duration is this task stays in the archive.
+   If the repository documents no provenance format, record the ruling date and the decision's
+   archive path in the ADR. A one-off exception or a decision whose duration is this task stays in
+   the archive.
 
    Read `retired/` here for the history.
-2. Search `.agent_state/plans/`, `.agent_state/maps/`, and tracked files for paths into this task's
-   `scratch/`. Move each referenced item into the archive and tell its referrer the new path; then
-   list the rest of `scratch/` to the user and delete it. Data held under an earlier approval, or
-   kept for a later effort, moves into the archive unchanged; name the coordinator as its owner in
-   the close report.
-3. Move the task directory to `.agent_state/archives/<task-id>/`. Deleting the archive is the user's
-   call.
 
-A mapped task skips step 1, because its decisions were promoted before landing. After step 3, send
+A mapped task skips step 3 because its decisions were promoted before landing. After step 2, send
 the coordinator the archive path so the task's decisions can move there.

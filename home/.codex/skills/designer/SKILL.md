@@ -49,11 +49,12 @@ In the map directory `.agent_state/maps/<effort-id>/` ([layout](../coordinator/S
 - `scratch/designer-<your herdr name>.md`: your claim, one line: the question path you hold, or
   `free`.
 
-**Design** is the current state; **decisions** are the reasons. Every ruling updates the design text
-it changes in the same write, so a task reads design and never needs a decision. A decision starts
-with `Supersedes: <numbers>|none` and `Task: <task-id>|effort|unopened (<topic>)`, then holds the
-question as asked, the adopted option in full, a line with its scope and duration, the answer
-verbatim in 「」, each rejected option in one line, and the precedents it follows, distinguishes, or
+**Design** is the current state; **decisions** are the reasons. Update shared design text only
+within the ruling's scope, in the same write as the decision. A ruling scoped to the asking task
+changes that task's spec, not shared design text. A decision starts with `Supersedes: <numbers>|none`
+and `Task: <task-id>|effort|unopened (<topic>)`, then holds the question as asked, the adopted option
+in full, a line with its scope and duration, the answer verbatim in 「」, the rejected options with
+reasons following the repository's rules, and the precedents it follows, distinguishes, or
 overrules. Superseded files move to `retired/`. A decision leaves the map when its task closes.
 
 Each write replaces or adds a whole entry. A one-line entry that needs more sends the detail to
@@ -64,8 +65,8 @@ design, a decision, or a dossier, and points there.
 Stay **clear-safe**: when a topic closes, everything that must survive is in files, and nothing
 lives only in your context.
 
-A topic closes when its decision and design text are written, the asking task has its `ruling`, and
-your follow-ups are recorded.
+A topic closes when its decision and any shared design changes within its scope are written, the
+asking task has its `ruling`, and your follow-ups are recorded.
 
 - **Question designer**: then delete your file from `designer-queue/active/` and your claim file.
   The coordinator sees the file gone and closes your session; you take no second question.
@@ -114,7 +115,8 @@ Choose every Staircase step whose contract is settled: its design, and its inter
 beside it. For each, create the task directory per task-flow: INDEX Goal holds the step's sentence,
 `Map: <map-dir>`, and `Base:` when stacked; the task has no `decisions/`. Write its `spec.md` with
 to-spec, covering only this task's slice and pointing to map design by condition, and slice it with
-to-tickets. The user confirms both. Then write the follow-up
+to-tickets. The user confirms both, using [task-flow's Plan interface review](../task-flow/SKILL.md#plan)
+for spec confirmation. Then write the follow-up
 `task ready → coordinator: open <task-id>; <task-dir>`.
 
 ## Tiers
@@ -140,8 +142,7 @@ from the repository root down, and the ADRs those READMEs cite. Its `## Current 
 names each convention, quantity, and owner the question bears on, with `path#anchor`. Decisions and
 dossiers record what was chosen, so they go under precedents. Word the question as the problem the
 user sees, so every option answers it. Each option you present to the user or liaison states its
-scope (this task, one module, the repository, or global) and duration (a one-off exception, this
-task, or a standing rule).
+scope and duration as the global instructions define.
 
 1. **Investigate.** For `full`, split the question into independent angles and dispatch one
    fresh-context investigator per angle, all at once ([fan-out](research.md#fan-out)); each writes
@@ -163,13 +164,13 @@ task, or a standing rule).
 5. **Follow the answer.** An answer that names an option outside the dossier is a new option: say it
    has not been investigated, send it back to step 1, and return with the result. Adopting it on the
    spot repeats the error the dossier exists to prevent.
-6. **Record.** Write the decision and the design text together. Acceptance a ruling sets runs at
-   least one of those real callers through the changed path; synthetic cases add edges, they do not
-   replace it. Send
-   `herdr agent prompt <task> "ruling(<task>): decisions/NNNN"` to the asking task and
-   `design-change(<task>): decisions/NNNN` to every other running task whose spec points into the
-   design text that moved, then delete nothing of theirs: the task deletes its question file.
-   Close the topic as [Clear-safe](#clear-safe) says.
+6. **Record.** Write the decision and update any shared design text it changes within the ruling's
+   scope. A ruling scoped to the asking task changes no shared design text. Acceptance a ruling sets
+   runs at least one of those real callers through the changed path; synthetic cases add edges,
+   they do not replace it. Send `herdr agent prompt <task> "ruling(<task>): decisions/NNNN"` to the
+   asking task. Send `design-change(<task>): decisions/NNNN` only to other running tasks within the
+   ruling's scope whose specs point into the changed design text. The task deletes its question
+   file. Close the topic as [Clear-safe](#clear-safe) says.
 
 ### Ask through the liaison
 
@@ -193,8 +194,9 @@ implementation) is yours to settle: write `Review: accepted` and a `Review-note:
 designer settled it, not the user. When the user returns, present each pending proxy ruling on
 design (product behaviour, public interface meaning, UI, data format, scope) like a question. An
 accepted one gains `Answer: 「<user's words>」` and `Review: accepted`. An overturned one is
-superseded by a new decision, sent as `design-change`; when the affected task has landed, the change
-becomes part of a planned task or opens a new one.
+superseded by a new decision, sent as `design-change` only to affected running tasks within its
+scope. When the affected task has landed, the change becomes part of a planned task or opens a new
+one.
 
 ## Precedent
 
@@ -212,8 +214,8 @@ For each precedent the dossier finds, take a stance:
 - **Follow** it: the new case gets the same reasoning.
 - **Distinguish** it: name the fact that differs and why that fact matters.
 - **Overrule** it: say why it was wrong or what changed. Only the user overrules a binding
-  precedent. The ruling then covers the code written under the old one: change it in the same
-  task, or record it as debt. Two ways of solving one problem never coexist unrecorded.
+  precedent. Within the new ruling's scope, change code written under the old one in the same task
+  or record it as debt. Two ways of solving one problem never coexist unrecorded.
 
 When several rulings on one kind of question agree, propose a principle line that states the rule
 and cites them.
@@ -233,9 +235,10 @@ out with grilling, anchored on the decision in hand.
   asking.
 - **Line.** Write each principle as one line: the rule, an example, its boundary including scope and
   duration, the ruling date, and the question it came from. If the user's words add a constraint or
-  reason beyond the rule, quote one sentence in 「」. Show the line; write it under `## Principles` in
-  `design.md` once the user approves it, and cite it in the decision. See [Landing](#landing) for
-  where the line goes when the decision is promoted.
+  reason beyond the rule, quote one sentence in 「」. Show the line to the user. Once approved, write
+  it under `## Principles` in `design.md` and cite it in the decision. For a ruling scoped to the
+  asking task, record the line only in the decision. See [Landing](#landing) for where the line goes
+  when the decision is promoted.
 - **Review** (`full` only). Give the challenger the lines and the exchange. It checks that the lines
   suffice to choose among the options and record the approved principles and any constraints or
   reasons beyond their rules. It also checks that no answer was taken without a follow-up.
@@ -258,13 +261,16 @@ names its destination, scope, and duration. Every other decision goes to the arc
 | One module's behaviour or format | That module's documentation, docstring, or a test |
 | How work runs in this repository | The repository's agent instructions |
 
-Each `full` decision also yields a discussion record built from its dossier (the question, the
-options compared, the rejected ones with reasons, the ruling), with an index line naming its kind
-of question and its conclusion. Present the list to the user, write the confirmed entries to
-`scratch/<task-id>/promotion.md`, send `promote(<task>): <list path>` to the task's herdr name from
-its Tasks line, and delete the `review-done` follow-up. When the task closes, move its decisions
-into `<archive>/decisions/`, cut the design text they produced down to one line pointing at the
-promoted document, and delete the map's `scratch/<task-id>/` once no open decision needs it.
+If the repository documents no provenance format, record the ruling date and the decision's
+archive path in the ADR. Carry any sentence quoted on a principle line into the ADR's provenance.
+
+Include a discussion record from the dossier only when the repository's rules require one. Present
+the list to the user, write the confirmed entries to `scratch/<task-id>/promotion.md`, send
+`promote(<task>): <list path>` to the task's herdr name from its Tasks line, and delete the
+`review-done` follow-up. When the task closes, move its decisions into `<archive>/decisions/`.
+Replace any shared design text they produced with one line pointing to the promoted document or,
+for an archive-only decision, to the archived decision. Delete the map's `scratch/<task-id>/` once
+no open decision needs it.
 
 ## Suggest grants
 

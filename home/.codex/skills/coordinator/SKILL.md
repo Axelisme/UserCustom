@@ -291,7 +291,7 @@ Destination, the Staircase steps not yet accepted, and the archived map's path. 
 inside the archived map; the user may name another.
 
 To close, after the last Staircase step is accepted or after a hand-off: confirm with the designer
-that the decisions still in the map are promoted, clear `scratch/` as task-flow's Close step 2 does,
+that the decisions still in the map are promoted, clear `scratch/` as task-flow's Close step 1 does,
 and move the map to `.agent_state/archives/maps/<effort-id>/`.
 
 Before telling a task to close, check whether another running task's spec or ticket names a path in

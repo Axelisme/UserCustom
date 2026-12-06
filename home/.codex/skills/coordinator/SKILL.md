@@ -187,10 +187,11 @@ with the itemised estimate; answer from the estimate and what the acceptance nee
 
 - On `review-done(<task>)`: add the follow-up
   `review-done(<task>) → designer: promotion list; <report path>` and send the liaison
-  `review-done(<task>): <report path>`. The liaison lists the decisions whose `Task:` names this
-  task with their destination and text, and sends the task `promote(<task>): <list path>` itself.
-  When the liaison is busy, a one-shot subagent may write the list with the same brief; you then
-  send `promote`.
+  `review-done(<task>): <report path>`. The liaison prepares the promotion list per the designer's
+  [Landing](../designer/SKILL.md#landing) procedure. Each entry carries its destination, text,
+  scope, and duration. The liaison sends the task `promote(<task>): <list path>` itself. When the
+  liaison is busy, a one-shot subagent may write the list with the same brief; you then send
+  `promote` with the confirmed list.
 - On `promoted(<task>)`, check before
   sending `land`: the target branch is an ancestor of the commit, the integration is clean, the
   files added since the reviewed candidate are the promotion's, and files the repository protects

@@ -61,9 +61,10 @@ Each write replaces or adds a whole entry. Records never accumulate appended his
   to by a condition ("when you need X, read `spec/x.md`").
 - **Decisions**: when the user answers a design question. Ask in the reply with scenario, options,
   and a recommendation. The file starts with `Supersedes: <numbers>` or `Supersedes: none`, then
-  holds the question as asked, the adopted option in full, and the answer verbatim in 「」; a
-  rejected option keeps one line with its reason. In the same write, update the spec text the
-  decision changes and move every superseded decision to `retired/`.
+  holds the question as asked, the adopted option in full, its scope and duration as the global
+  instructions define, and the answer verbatim in 「」. Keep one line per rejected option with its
+  reason. In the same write, update the spec text the decision changes and move every superseded
+  decision to `retired/`.
 - **Ticket `Status:`**: the Orchestrator alone sets `ready` → `doing` once the dispatch succeeds and
   `doing` → `done` at collection. A ticket the user drops moves to `retired/`.
 - **Scratch**: one file per purpose, overwritten in place; no versioned copies, no checkout copies.
@@ -95,8 +96,12 @@ Then continue the frontier.
 
 1. Create the task directory with `INDEX.md` holding the Goal.
 2. Run to-spec, then to-tickets, publishing into this task directory instead of `.scratch/`. Their
-   confirmation steps (seams, ticket breakdown) are the user approval of spec and tickets. Each
-   ticket gets `**Status:** ready`. After approval, a change to spec or tickets that alters scope,
+   confirmation steps are the user approval of spec and tickets. Replace to-spec's test-seam check
+   with a review of each public interface the task adds or changes. At spec confirmation, show the
+   old and new code for each interface: the signature and one call example for each version. For a
+   new interface, say there is no old version. Leave out test seams, tests, and implementation
+   details. The tdd skill treats an interface approved here as a confirmed seam.
+   Each ticket gets `**Status:** ready`. After approval, a change to spec or tickets that alters scope,
    an interface, or acceptance enters through a decision or a `design-change`, so the approved
    version stays reconstructible; wording fixes go straight in. A change that only alters blocking
    edges, leaving scope, interfaces, and acceptance as approved, is the Orchestrator's: edit the
@@ -251,9 +256,10 @@ like its own; read them on entry. The coordinator's herdr name is `<name>` in th
   per run in `scratch/runs.md`: the command, its bound, its outcome. Past the grant, send a
   `process` question with the itemised estimate.
 - **On `ruling(<task>): <decision>` or `design-change(<task>): <decision>`**, sent by the designer:
-  read the decision and the map design it changed, then update this task's spec and tickets to
-  match. A `doing` ticket is interrupted as in [Run the frontier](#run-the-frontier); a `done`
-  ticket whose behaviour the ruling changes gets a new ticket.
+  read the decision and any map design it changed. Apply the ruling to this task's spec and tickets
+  only if the task is within its scope. A `doing` ticket is interrupted as in
+  [Run the frontier](#run-the-frontier); a `done` ticket whose behaviour the ruling changes gets a
+  new ticket.
 - **On `steer(<task>): <provenance>; <process instruction>`**: treat it as coordinator process
   guidance, not a user ruling. Provenance is `coordinator-observation`, a quoted user instruction,
   or a named standing order with its date. Check the cited authority and apply only within existing
@@ -302,13 +308,17 @@ grant. Land with the operation in [runtime.md](runtime.md).
 
 ## Close
 
-1. **Promote** every in-force decision to where its rule lives once the task is archived, then show
-   the user the list and write the ones they confirm:
+1. **Promote** each in-force decision that outlasts the task to where its rule lives once the task
+   is archived. Show the user a promotion list with the destination, scope, and duration of each
+   decision. Write only the items the user confirms:
    - a component's placement, responsibility, or cross-module boundary → an ADR, written with
-     domain-modeling, carrying the ruling date and the user's words in 「」;
+     domain-modeling, carrying the ruling date and the provenance the repository documents for rulings;
    - one module's behaviour or format → that module's documentation, docstring, or a test;
-   - how work runs in this repository → the repository's agent instructions;
-   - a choice that only steered this task → stays in the archive.
+   - how work runs in this repository → the repository's agent instructions.
+
+   If the repository documents no provenance format, record the ruling date and the decision's
+   archive path in the ADR. A one-off exception or a decision whose duration is this task stays in
+   the archive.
 
    Read `retired/` here for the history.
 2. Search `.agent_state/plans/`, `.agent_state/maps/`, and tracked files for paths into this task's

@@ -20,11 +20,11 @@ read [gate.md](gate.md) and write one task-local validation driver.
 
 A durable behavior test protects a complete promise at a deep Module Interface. It may assert declared input and output shapes, semantic invariants, error modes, boundary data, and external effects. A valid private refactor or tuning change allowed by the Interface must leave it green: durable tests do not call private methods, inspect internal state or storage, freeze tunable hyperparameters, or demand an exact result the Interface does not promise.
 
-A **probe** asks a question. Every test outside `probe/` keeps a promise, and a reviewer judges it as one.
+A **probe** asks a question. Every test outside the probe location keeps a promise, and a reviewer judges it as one.
 
-A probe covers exploration, diagnosis, instrumentation, provisional fixtures, adapters, or an uncertain red, and may inspect internals while answering its question. Probes live under `probe/<ticket-id>/` at the root of the repository under work (not in the task record), and the writer creates the directory the first time it writes one. Scaffolding stands outside the building and comes down before the ticket closes, not at each handover, so location carries the identity and it survives rework rounds and a change of writer.
+A probe covers exploration, diagnosis, instrumentation, provisional fixtures, adapters, or an uncertain red, and may inspect internals while answering its question. Put probes in the repository's documented temporary location. If none is documented, use `probe/<ticket-id>/` at the repository root (not in the task record). The writer creates the directory when writing the first probe. Scaffolding stands outside the building and comes down before the ticket closes, not at each handover, so location carries the identity and it survives rework rounds and a change of writer.
 
-Promotion is a rewrite. A test leaving `probe/` asserts through the Interface and meets the durable standard above.
+Promotion is a rewrite. A probe promoted to a durable test asserts through the Interface and meets the durable standard above.
 
 See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking guidelines.
 
@@ -32,10 +32,9 @@ See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking g
 
 A **seam** is the public boundary you test at. Apply the durable-observation rule above at that boundary.
 
-**Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
-
-Ask the user which public interface and seams to test. For each proposed seam, give a one-line
-note on what it catches and what it misses.
+**Test only at confirmed seams.** A public interface approved with the spec is already confirmed.
+Before writing tests, choose the seams and report one line per seam: what it catches and what it
+misses. Ask the user to confirm a seam only if it requires a public interface the spec doesn't list.
 
 When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
 

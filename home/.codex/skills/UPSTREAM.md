@@ -236,3 +236,9 @@ hand-maintained list could perform on itself.
     and `agents/openai.yaml` mark it for explicit invocation. Use it when the user chooses to
     apply the library documentation workflow. If upstream moves the directory, retarget
     `home/.codex/skills/perfect-docs` and carry over the invocation settings.
+23. **`tdd` uses spec approval for seams and repo conventions for probes.** Upstream's seam rule
+    at `e81f9766` asks the user to confirm seams before testing. Here the user reviews public
+    interfaces during [task-flow's Plan step](task-flow/SKILL.md#plan). The agent chooses and reports
+    the test seams, asking only about public interfaces the spec doesn't list. Probes follow the
+    repo's documented temporary location, with `probe/<ticket-id>/` retained as a fallback so a
+    repo with its own convention doesn't need a second location.

@@ -19,7 +19,7 @@ A task lives at `.agent_state/plans/<task-id>/` in the main checkout (the parent
 | `INDEX.md` | `## Goal` and `## Standing orders`, nothing else | See [Writes](#writes) |
 | `spec.md` | The current target design: the to-spec entry file | Planning; later only with user approval |
 | `spec/<topic>.md` | Spec detail that only some tickets need, behind a conditional pointer in `spec.md` | Same as `spec.md` |
-| `decisions/NNNN-<slug>.md` | One user ruling on the target design: the reason behind spec text; absent in a [mapped task](#mapped-tasks) | The user answers a design question |
+| `decisions/NNNN-<slug>.md` | One user ruling on the target design: the reason behind spec text | The user answers a design question |
 | `tickets/NN-<slug>.md` | One tracer-bullet ticket in the to-tickets local template | Planning; later only with user approval, except `Status:` |
 | `retired/` | Superseded standing orders and decisions | When a later ruling replaces them |
 | `scratch/` | Exploration notes, gate logs, bulky output | Any time; the one free-write area |
@@ -54,8 +54,7 @@ Each write replaces or adds a whole entry. Records never accumulate appended his
   replaced order to `retired/` with the replacing message quoted. When the message accepts suggested
   grants by reference ("STDO: 1 and 3"), record each referenced suggestion in full beside the user's
   words. Show the recorded entry in the same reply so the user can correct it.
-- **Spec and ticket content**: only after the user approves the change, or, in a mapped task, to
-  match a designer's ruling. Changes that alter behaviour
+- **Spec and ticket content**: only after the user approves the change. Changes that alter behaviour
   or scope come back to the user; implementation detail lives in code and never enters the spec.
   Keep `spec.md` an entry file: move detail only some readers need into `spec/<topic>.md`, pointed
   to by a condition ("when you need X, read `spec/x.md`").
@@ -79,7 +78,8 @@ Handoff is written only when the user asks, with the handoff skill, outside the 
 
 After compaction or a session change:
 
-1. Read `INDEX.md` whole and run `check.py` for the frontier and the `doing` tickets.
+1. Read `INDEX.md` whole, and `scratch/reboot-checkpoint-<date>.md` when one exists; run
+   `check.py` for the frontier and the `doing` tickets.
 2. Each `doing` ticket's lane is `wave/<task-id>/<ticket-stem>`, for example
    `wave/calc-ops/02-multiply`. Observe the lane and the live children with the runtime's status
    operations ([runtime.md](runtime.md)). A lane on a detached HEAD goes back to its branch first. A
@@ -87,10 +87,13 @@ After compaction or a session change:
    acceptance, the worktree, and scratch evidence. A clean, committed candidate with the required
    evidence goes to the [gates](#gates); incomplete work gets a fresh dispatch on the same lane.
    Commit count or layout is not proof of completeness.
-3. In a mapped task, leave every file in `scratch/questions/` where it is: the coordinator's patrol
-   lists open question files, so a remaining file is still queued.
 
 Then continue the frontier.
+
+**Planned restart.** When the user announces a restart, start no heavy run, stop a run that cannot
+finish before it, commit WIP on each lane, and write `scratch/reboot-checkpoint-<date>.md`: lanes
+and HEADs, the step in progress, the next step. A run the restart interrupted is not evidence and
+does not use up a retry or a once-only grant.
 
 ## Plan
 
@@ -102,7 +105,7 @@ Then continue the frontier.
    new interface, say there is no old version. Leave out test seams, tests, and implementation
    details. The tdd skill treats an interface approved here as a confirmed seam.
    Each ticket gets `**Status:** ready`. After approval, a change to spec or tickets that alters scope,
-   an interface, or acceptance enters through a decision or a `design-change`, so the approved
+   an interface, or acceptance enters through a decision, so the approved
    version stays reconstructible; wording fixes go straight in. A change that only alters blocking
    edges, leaving scope, interfaces, and acceptance as approved, is the Orchestrator's: edit the
    tickets and report it in one line.
@@ -135,8 +138,8 @@ The **frontier** is every `ready` ticket whose blockers are all `done`.
    question, then dispatch fresh on the same lane.
 4. A collected ticket can widen the frontier; dispatch the newly unblocked tickets.
 
-An implementer question about scope or behaviour becomes a user question (a design question in a
-mapped task); once it is settled, update the spec, then reply to the implementer.
+An implementer question about scope or behaviour becomes a user question; once it is settled,
+update the spec, then reply to the implementer.
 
 A settled change that touches a `doing` ticket interrupts it rather than waiting: update the ticket,
 then steer its implementer to the updated ticket (runtime steer). When the change makes the ticket
@@ -191,7 +194,8 @@ reconcile, rerun the checks the incoming files affect, not unrelated artifact ge
 Stop optional evidence gathering once acceptance is supported and the named questions are resolved.
 Run a measurement through the repository's own entry point, wrapped by at most one script per
 ticket. Check a run by reading its receipt and outputs; write a checking script only for a check
-that repeats, and reuse it across runs.
+that repeats, and reuse it across runs. After three failures from one cause in a row, walk the cause
+by hand before the next run.
 
 ## Stacked tasks
 
@@ -212,78 +216,13 @@ part.
 
 ## Mapped tasks
 
-A task whose INDEX Goal carries `Map: <map-dir>` belongs to an effort. A **coordinator** keeps the
-effort's tasks moving and a **designer** owns its design and decisions in the map; this task's spec
-covers its slice and points into the map's design. The map's `## Standing orders` bind this task
-like its own; read them on entry. The coordinator's herdr name is `<name>` in the
-`Coordinator: <name>` line of the map's `## Tasks`.
-
-- **On `start(<task>)`**: the designer has done Plan steps 1 and 2; do step 3, then run the
-  frontier. The message names your compute grant.
-- **Messages.** You send the coordinator four kinds and nothing else: `question`, `blocked`,
-  `review-done`, and the replies `promoted` and `landed`. It reads your progress from your records.
-- **Questions.** Write the scenario, options, and a recommendation to
-  `scratch/questions/<slug>.md`, starting with a `Tier:` line, send
-  `herdr agent prompt <coordinator> "question(<task-id>): <one line>; <file path>"`, and continue
-  independent work. Delete the file once its ruling, or a `steer` that answers it, arrives, so a
-  remaining file is an unanswered question.
-
-  | `Tier:` | The question | Answered by |
-  |---|---|---|
-  | `local` | Stays inside one module, changes no public surface, data format, or acceptance text, and can be undone within this task | You: no question is sent |
-  | `simple` | Changes acceptance text, one module's public detail, or a test or measurement method | A quick ruling, in about 20 minutes |
-  | `full` | Adds or removes a concept; changes what a public interface or behaviour means; changes a data format; crosses a module boundary; sets a pattern others will copy; changes what the user sees; is hard to walk back | The designer, after an investigation |
-  | `process` | Changes neither design nor acceptance, and is past what you [handle yourself](#mapped-tasks) | The coordinator |
-
-  A `local` question is decided by you: adopt your recommended option and record it with its reason
-  under `## Local decisions` in `spec.md`; land review lists these. When unsure between two tiers,
-  take the lower; land review checks the call, and whoever receives the question may re-tier it.
-  Every sent question goes to the coordinator, whatever its tier: the coordinator routes design
-  questions. A `full` question can wait hours for the user; keep the frontier moving on tickets it
-  does not touch.
-- **Handle yourself.** Fix the cause, rerun, and log one `runs.md` line, with no question, for: a
-  mistaken test or fixture (acceptance meaning and coverage unchanged); a command or tool error (a
-  mistyped SHA, an empty selection, formatter, lint, or typecheck findings, a bug in a driver or a
-  read-only helper); a queue or outer timeout before the payload started; a lane environment rebuilt
-  with the repository's locked bootstrap; a selection that grew only because tests were added; a pane
-  clean-up warning. Still ask the coordinator for: exclusive runs, and any formal timing, benchmark,
-  or profile; a run over 10 minutes or over the memory limit the grant names; GPU work; a write to a
-  cache other tasks read as numeric input; rerunning or extending a named once-only acceptance batch.
-  Three failures from one cause in a row: walk the cause by hand before the next run.
-- **Compute grant.** Run heavy commands within the grant your `start` message or a standing order
-  names; the default is a non-exclusive run of up to 10 minutes at your own decision, 30 minutes of
-  exclusive time per ticket, and one retry of a failed run once its cause is fixed. Keep one line
-  per run in `scratch/runs.md`: the command, its bound, its outcome. Past the grant, send a
-  `process` question with the itemised estimate.
-- **On `ruling(<task>): <decision>` or `design-change(<task>): <decision>`**, sent by the designer:
-  read the decision and any map design it changed. Apply the ruling to this task's spec and tickets
-  only if the task is within its scope. A `doing` ticket is interrupted as in
-  [Run the frontier](#run-the-frontier); a `done` ticket whose behaviour the ruling changes gets a
-  new ticket.
-- **On `steer(<task>): <provenance>; <process instruction>`**: treat it as coordinator process
-  guidance, not a user ruling. Provenance is `coordinator-observation`, a quoted user instruction,
-  or a named standing order with its date. Check the cited authority and apply only within existing
-  scope, acceptance, and grants. Keep red-green proof, declared gates, and unresolved findings
-  intact. A steer cannot authorize spec changes, standing orders, landing, or push; ask for the
-  required ruling or authority when it conflicts with those boundaries.
-- **On `base-landed(<task>)`**: retarget and pull per [stacked tasks](#stacked-tasks).
-- **After land review**, write the report of step 5 to `scratch/land-review.md` and send
-  `review-done(<task-id>): <its path>` instead of reporting to the user. The coordinator's
-  `land(<task-id>): <authority>` reply quotes the user's instruction or names a standing order; it
-  counts as the user's instruction to land.
-- **On `promote(<task>): <list path>`**: write each listed text at its destination as one commit on
-  the integration, re-run the gates those files require, and send `promoted(<task-id>): <commit>`.
-  For a mapped task this replaces Close step 1.
-- **Before `promoted` and `landed`**, when the target branch has moved past your integration,
-  reconcile it and run the checks the incoming files affect. A tool error on the way is yours to fix
-  and continue; a red result on the candidate itself stops the step with `blocked(<task-id>)`.
-- **On a planned-restart `steer`**: start no heavy run, stop a run that cannot finish by the named
-  time, commit WIP, write `scratch/reboot-checkpoint-<date>.md` (lanes and HEADs, the step in
-  progress, the next step), and reply `blocked(<task-id>): checkpoint <path>`. After the restart, a
-  run the restart interrupted is not evidence and does not use up a retry or a once-only grant.
-- **Report** `landed(<task-id>)` after landing, and `blocked(<task-id>): <one line>` when no frontier
-  ticket can move for a reason other than waiting on the base or on a design question already
-  asked.
+A task whose INDEX Goal carries `Map: <map-dir>` resolves one ticket of a wayfinder map. The map's
+`## Standing orders` bind this task like its own: read them on entry, and copy the ones an
+implementer needs into each dispatch. The map's design entry, named in the Goal, holds the
+principles shared across the effort; this task's spec covers its slice and points there. A ruling
+that binds other tasks of the effort goes into that design entry, as the map's Notes direct; a
+ruling for this task alone is an ordinary decision. After [Close](#close), record the landing commit
+and the archive path in the map ticket's resolution.
 
 ## Land review
 
@@ -324,10 +263,6 @@ grant. Land with the operation in [runtime.md](runtime.md).
 2. Search `.agent_state/plans/`, `.agent_state/maps/`, and tracked files for paths into this task's
    `scratch/`. Move each referenced item into the archive and tell its referrer the new path; then
    list the rest of `scratch/` to the user and delete it. Data held under an earlier approval, or
-   kept for a later effort, moves into the archive unchanged; name the coordinator as its owner in
-   the close report.
+   kept for a later effort, moves into the archive unchanged; name its owner in the close report.
 3. Move the task directory to `.agent_state/archives/<task-id>/`. Deleting the archive is the user's
    call.
-
-A mapped task skips step 1, because its decisions were promoted before landing. After step 3, send
-the coordinator the archive path so the task's decisions can move there.
